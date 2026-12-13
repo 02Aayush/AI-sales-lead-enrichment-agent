@@ -1,0 +1,5 @@
+openai>=1.40.0
+mcp>=2.3,<3   # 2.x API (MCPServer); 1.x code uses FastMCP
+requests>=2.31.0
+python-dotenv>=1.0.0
+gspread>=6.0.0

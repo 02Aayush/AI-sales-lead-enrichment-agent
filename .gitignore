@@ -1,0 +1,17 @@
+# secrets - never commit
+.env
+docker/.env
+google-oauth-client.json
+google-token.json
+*.json.key
+
+# python
+.venv/
+__pycache__/
+
+# generated output
+python/enriched-leads.csv
+
+# local working files (not part of the project)
+Transcript.txt
+backup-workflow-before-tools.json

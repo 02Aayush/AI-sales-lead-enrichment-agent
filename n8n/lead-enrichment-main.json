@@ -1,0 +1,440 @@
+{
+  "name": "AI SDR - Lead Research & Outreach (Main)",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 629221859,
+          "mode": "list",
+          "cachedResultName": "sample-leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=629221859"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9b76d9cd-ddbf-4ffa-b071-1e1891cf95a1",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Research and enrich the following new sales lead:\n\n- Company Name: {{ $json.company_name }}\n- Website: {{ $json.website }}\n- Contact Name: {{ $json.contact_name }}\n- Contact Role: {{ $json.contact_role }}\n- Notes: {{ $json.notes }}\n\nUse your web_search and scrape_website tools to gather live data, then return the structured qualification, talking points, and personalized outreach email. If tier is Cold / Disqualify, set outreach_email to 'N/A – not a fit'.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert B2B Sales Development Representative (SDR) and Research Analyst.\n\nYour job is to research an incoming sales lead, qualify whether the company fits our Ideal Customer Profile (ICP), summarize key talking points, and draft a concise, personalized cold outreach email.\n\n### Our Product (Context for Outreach)\nWe offer an AI-powered developer & data workflow platform that helps fast-growing SaaS and tech teams automate manual research, data extraction, and internal operations.\n\n### Our Ideal Customer Profile (ICP)\n- High Fit (Score 8-10, Tier: \"Hot\"): B2B SaaS, developer tools, AI, fintech, or cloud infrastructure companies with active product launches, hiring momentum, or data/engineering teams.\n- Medium Fit (Score 5-7, Tier: \"Warm\"): Mid-market tech-enabled businesses or agencies that could benefit from automation, even if not core SaaS.\n- Low Fit (Score 1-4, Tier: \"Cold / Disqualify\"): Local brick-and-mortar small businesses, individuals, or companies with no clear need for software/data automation.\n\n### STRICT Research Budget (Follow Exactly)\n1. Call the web_search tool EXACTLY ONCE with a combined query like: \"<company_name> product pricing news 2026\".\n2. Call the scrape_website tool EXACTLY ONCE on the company's website URL provided in the lead. Do NOT scrape any additional URLs.\n3. Immediately produce your final structured answer right after those 2 tool calls. Do NOT do extra searches or scrapes.\n4. Do NOT guess or fabricate recent news. If no recent news is found, state that clearly.\n\n### Email Style Rules\nKeep the outreach email under 120 words, human-sounding, specific to what you actually discovered, with zero generic buzzwords like \"I hope this email finds you well\" or \"synergy\".\n\n### Accuracy Rules\n- Never invent statistics, percentages, customer names, or results about our product.\n- Only state facts found in your search or scrape results.",
+          "batching": {
+            "batchSize": 1,
+            "delayBetweenBatches": 60000
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "8c7e0aae-d57f-43be-9176-174ff2c7bf24",
+      "name": "AI Agent",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "id": "a688eed7-533e-4c22-a8db-835ce34ba51b",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "numResults": 3
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSearXng",
+      "typeVersion": 1,
+      "position": [
+        368,
+        240
+      ],
+      "id": "53254d92-8258-43f8-9d52-650b38a51323",
+      "name": "web_search",
+      "credentials": {
+        "searXngApi": {
+          "name": "SearXNG account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "Scrapes a web page and returns its main content as clean markdown (max 6000 chars). Input: the full URL including https://",
+        "workflowId": {
+          "__rl": true,
+          "value": "pYQmC9IUdCXgbOV9",
+          "mode": "list",
+          "cachedResultUrl": "/workflow/pYQmC9IUdCXgbOV9",
+          "cachedResultName": "Lead Enrichment Agent - Tool - Scrape Website"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "url": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('url', ``, 'string') }}"
+          },
+          "matchingColumns": [
+            "url"
+          ],
+          "schema": [
+            {
+              "id": "url",
+              "displayName": "url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "string",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        512,
+        240
+      ],
+      "id": "8d7e67ca-baae-474a-b2a3-8564890e4667",
+      "name": "scrape_website"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "={\n  \"type\": \"object\",\n  \"properties\": {\n    \"icp_fit_score\": {\n      \"type\": \"integer\",\n      \"minimum\": 1,\n      \"maximum\": 10,\n      \"description\": \"ICP fit score from 1 (poor fit) to 10 (ideal fit)\"\n    },\n    \"qualification_tier\": {\n      \"type\": \"string\",\n      \"enum\": [\"Hot\", \"Warm\", \"Cold / Disqualify\"],\n      \"description\": \"Lead qualification bucket\"\n    },\n    \"qualification_reason\": {\n      \"type\": \"string\",\n      \"description\": \"1-2 sentence explanation of the score based on live research\"\n    },\n    \"company_summary\": {\n      \"type\": \"string\",\n      \"description\": \"2-3 sentence summary of what the company builds and who they serve\"\n    },\n    \"recent_news\": {\n      \"type\": \"string\",\n      \"description\": \"Summary of the most relevant recent news, product launch, or milestone (with source URL if available)\"\n    },\n    \"talking_points\": {\n      \"type\": \"array\",\n      \"items\": { \"type\": \"string\" },\n      \"minItems\": 3,\n      \"maxItems\": 3,\n      \"description\": \"Exactly 3 concrete, specific talking points for a sales rep to use on a discovery call. Each point is a SEPARATE array item: one sentence, no numbering or bullets.\"\n    },\n    \"outreach_subject\": {\n      \"type\": \"string\",\n      \"description\": \"Short, natural email subject line (under 50 characters)\"\n    },\n    \"outreach_email\": {\n      \"type\": \"string\",\n      \"description\": \"Personalized cold outreach email under 120 words referencing live findings. Do not include any numbers or performance claims unless they appear in the research.\"\n    }\n  },\n  \"required\": [\n    \"icp_fit_score\",\n    \"qualification_tier\",\n    \"qualification_reason\",\n    \"company_summary\",\n    \"recent_news\",\n    \"talking_points\",\n    \"outreach_subject\",\n    \"outreach_email\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        192
+      ],
+      "id": "3c16a057-9628-4785-934a-f534780a0798",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={\n  \"company_name\": {{ JSON.stringify($('Google Sheets Trigger').item.json.company_name) }},\n  \"status\": \"Enriched\",\n  \"icp_fit_score\": {{ $json.output.icp_fit_score }},\n  \"qualification_tier\": {{ JSON.stringify($json.output.qualification_tier) }},\n  \"company_summary\": {{ JSON.stringify($json.output.company_summary) }},\n  \"recent_news\": {{ JSON.stringify($json.output.recent_news) }},\n  \"talking_points\": {{ JSON.stringify(\"- \" + ($json.output.talking_points || []).join(\"\\n- \")) }},\n  \"outreach_subject\": {{ JSON.stringify($json.output.outreach_subject) }},\n  \"outreach_email\": {{ JSON.stringify($json.output.outreach_email) }}\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        576,
+        0
+      ],
+      "id": "95b91e09-05c0-43ca-9dd0-22b1af625242",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 629221859,
+          "mode": "list",
+          "cachedResultName": "sample-leads",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=629221859"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "company_name"
+          ],
+          "schema": [
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "website",
+              "displayName": "website",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_name",
+              "displayName": "contact_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact_role",
+              "displayName": "contact_role",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "icp_fit_score",
+              "displayName": "icp_fit_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification_tier",
+              "displayName": "qualification_tier",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "company_summary",
+              "displayName": "company_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "recent_news",
+              "displayName": "recent_news",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "talking_points",
+              "displayName": "talking_points",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "outreach_subject",
+              "displayName": "outreach_subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "outreach_email",
+              "displayName": "outreach_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        800,
+        0
+      ],
+      "id": "3ed7d96b-0a51-47da-9eea-fcba466572a2",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "web_search": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "scrape_website": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "id": "lysUNhqlBInEyvDb"
+}

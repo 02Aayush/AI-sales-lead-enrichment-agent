@@ -1,0 +1,12 @@
+use_default_settings: true
+
+server:
+  secret_key: "CHANGE_ME_generate_a_random_hex_string"   # see docs/SETUP.md
+  limiter: false        # no rate limiting; it's only used privately by n8n
+  image_proxy: false
+
+search:
+  safe_search: 0
+  formats:
+    - html
+    - json              # IMPORTANT: n8n reads results as JSON. Without this you get 403 errors.
