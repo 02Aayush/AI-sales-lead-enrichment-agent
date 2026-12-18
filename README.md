@@ -80,7 +80,7 @@ Full walkthrough, including the n8n import: [docs/SETUP.md](docs/SETUP.md).
 - [Setup](docs/SETUP.md): step-by-step, with the reason for each step
 - [Status](docs/STATUS.md): what works, verified runs and known gaps
 - [Lessons learned](docs/LESSONS.md): real problems hit while connecting the tools, and how they were fixed
-- [Roadmap](docs/ROADMAP.md): next steps toward a production-grade agent
+- [Roadmap](docs/ROADMAP.md): plan to turn the agent into a deployed product (API, web app, Chrome extension, Sheets add-on)
 - [n8n workflows](n8n/README.md): how to import and wire the workflows
 
 > Learning project with a real, working implementation. The ICP, product description and sample leads are illustrative.
